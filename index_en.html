@@ -127,6 +127,7 @@ button.go:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(179, 
 .compat-mini .star-name { font-size: 1.1rem; }
 .compat-mini .const { font-size: 0.75rem; margin-bottom: 0.5rem; }
 .compat-mini .word { font-size: 0.9rem; margin-bottom: 0; }
+.compat-mini .oya-mini { font-size: 0.72rem; letter-spacing: 0.05em; color: var(--gold, #d4b36a); opacity: 0.85; margin-top: 0.5rem; line-height: 1.6; }
 .compat-link { color: var(--love); font-size: 1.5rem; }
 .compat-score-section { text-align: center; padding: 1.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
 .compat-score { font-size: 3rem; font-weight: 300; color: var(--love); letter-spacing: 0.05em; margin-bottom: 0.3rem; }
@@ -454,6 +455,9 @@ select option:checked{background:#2a2f55;color:#fff;}
 .star-const{text-align:center;font-size:0.8rem;color:var(--mute);letter-spacing:0.18em;}
 .star-word{text-align:center;font-size:1.28rem;font-weight:600;color:var(--gold2);margin:10px 0 4px;letter-spacing:0.06em;}
 .star-msg{text-align:center;font-size:0.9rem;color:var(--ink2);line-height:2.1;max-width:28em;margin:0 auto 18px;}
+.star-oya{text-align:center;max-width:28em;margin:-4px auto 20px;}
+.star-oya b{display:inline-block;font-weight:500;font-size:0.88rem;letter-spacing:0.08em;color:var(--gold2);border:1px solid var(--line2);border-radius:999px;padding:3px 16px;}
+.star-oya span{display:block;margin-top:8px;font-size:0.8rem;color:var(--mute);line-height:1.9;}
 .share-row{text-align:center;margin:0 0 22px;}
 .share-row button{font-family:inherit;font-size:0.74rem;letter-spacing:0.16em;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer;}
 .sec-title{font-size:0.72rem;letter-spacing:0.32em;color:var(--gold);text-align:center;margin:22px 0 12px;}
@@ -1054,6 +1058,7 @@ function reveal() {
             '<h2 class="star-name">' + s1.name + '</h2>' +
             '<div class="const">' + s1.c + '</div>' +
             '<div class="word">“' + s1.word + '”</div>' +
+            (oyaLabel(s1.day) ? '<div class="oya-mini">' + oyaLabel(s1.day) + '</div>' : '') +
           '</div>' +
           '<div class="compat-link">⇆</div>' +
           '<div class="compat-mini">' +
@@ -1061,6 +1066,7 @@ function reveal() {
             '<h2 class="star-name">' + s2.name + '</h2>' +
             '<div class="const">' + s2.c + '</div>' +
             '<div class="word">“' + s2.word + '”</div>' +
+            (oyaLabel(s2.day) ? '<div class="oya-mini">' + oyaLabel(s2.day) + '</div>' : '') +
           '</div>' +
         '</div>' +
         (function(){
@@ -1615,21 +1621,31 @@ function sc_constellationArt(card){
   });
   return svg;
 }
+/* ===== Parents (9): the 366 stars sorted, by the meaning of their star words, into children of nine celestial bodies. Master: 資料/親_正本.md ===== */
+const OYA_DAY = "514513436771131844265583273795463441257959933124516853671631321246343334185468716182757617675195727255863881482535944773661627985978864181998234926834885332986275139431525465476383788953723422619128851783867288514821642698236146631265649488475344479185248528316928449142565135799997799662873884792997695792793237365279955122474412197926366431559714759179373516466821";
+const OYA = {"1":{b:"the Sun",m:"Light",t:"stars that become their own source of light and brighten the place around them"},"2":{b:"the Moon",m:"Sensitivity",t:"stars that sense unseen shifts before anyone else"},"3":{b:"Mars",m:"Passion",t:"stars that step forward as soon as they decide"},"4":{b:"Jupiter",m:"Protection",t:"stars that stand behind someone and keep them safe"},"5":{b:"Saturn",m:"Persistence",t:"stars that keep at the same thing, steadily, day after day"},"6":{b:"Mercury",m:"Wisdom",t:"stars that look closely and see what lies ahead"},"7":{b:"Venus",m:"Love",t:"stars that stay quietly beside the people close to them"},"8":{b:"the Milky Way",m:"Bonds",t:"stars that connect people with people, and things with things"},"9":{b:"Pluto",m:"Transformation",t:"stars that close one chapter and are reborn, again and again"}};
+function oyaOf(day){ return OYA[OYA_DAY.charAt(day-1)]; }
+function oyaLabel(day){ const o=oyaOf(day); return o ? 'Child of '+o.b+' · '+o.m : ''; }
+function oyaLine(day){ const o=oyaOf(day); return o ? 'Children of '+o.b+' are '+o.t+'.' : ''; }
+function oyaHTML(day){ const l=oyaLabel(day); return l ? '<div class="star-oya"><b>'+esc2(l)+'</b><span>'+esc2(oyaLine(day))+'</span></div>' : ''; }
 function sc_buildCard(card){
   let s='<svg viewBox="0 0 360 568" xmlns="http://www.w3.org/2000/svg" role="img">';
   s+='<title>'+sc_esc(card.name)+' star card</title>';
   s+='<style>text{font-family:Georgia,"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;}</style>';
   s+='<rect x="0.8" y="0.8" width="358.4" height="566.4" rx="14" fill="#10163a" stroke="#c7a25c" stroke-width="1.5"/>';
   s+='<rect x="13" y="13" width="334" height="542" rx="8" fill="none" stroke="#3a4170" stroke-width="0.5"/>';
+  const oyaLab=oyaLabel(card.day), oyaHalf=oyaLab.length*3.2+10;
   let h=sc_hash(card.name);
   for(let i=0;i<15;i++){
     h=Math.imul(h^i,16777619)>>>0;
     const x=24+(h%312), y=26+((h>>>9)%516), r=(0.7+((h>>>17)%9)/10), o=(0.25+((h>>>21)%30)/100);
+    if(oyaLab && y>52 && y<71 && Math.abs(x-180)<oyaHalf) continue;
     s+='<circle cx="'+x+'" cy="'+y+'" r="'+r.toFixed(2)+'" fill="#fff" opacity="'+o.toFixed(2)+'"/>';
   }
   s+='<line x1="88" y1="44" x2="138" y2="44" stroke="#c7a25c" stroke-width="0.6" opacity="0.7"/>';
   s+='<line x1="222" y1="44" x2="272" y2="44" stroke="#c7a25c" stroke-width="0.6" opacity="0.7"/>';
   s+='<text x="180" y="48" text-anchor="middle" font-size="13" letter-spacing="3" fill="#c7a25c">'+sc_esc(card.cat)+'</text>';
+  if(oyaLab) s+='<text x="180" y="65" text-anchor="middle" font-size="10" letter-spacing="1.2" fill="#c7a25c" opacity="0.8">'+sc_esc(oyaLab)+'</text>';
   s+=sc_constellationArt(card);
   let fs=28; const w=card.name.length*fs*0.56;
   if(w>300) fs=Math.max(17,300/(card.name.length*0.56));
@@ -1704,6 +1720,7 @@ function renderStar(){
     '<div class="star-name2">'+esc2(s.name)+'</div><div class="star-const">'+esc2(s.c)+'</div>'+
     '<div class="star-word">“'+esc2(s.word)+'”</div>'+
     '<div class="star-msg">'+esc2(s.msg)+'</div>'+
+    oyaHTML(s.day)+
     '<div class="share-row"><button onclick="shareS(\''+esc2(s.name)+'\',\''+esc2(s.word)+'\',\''+esc2(s.stone)+'\')">Share this star</button></div>'+
     '<div class="sec-title">W I T H &nbsp;T H I S &nbsp;S T A R</div>'+
     '<div class="tiles">'+
@@ -1719,6 +1736,7 @@ function renderStar(){
       '<div class="fact"><div class="k">WHERE</div><div class="v">'+esc2(getDirection(s.dec))+'<small>'+esc2(getDirectionSub(s.dec))+'</small></div></div>'+
       '<div class="fact"><div class="k">ORIGIN</div><div class="v">'+esc2(ORIGIN_LABEL[s.origin]||s.origin)+'<small>'+esc2(getOriginSub(s.origin))+'</small></div></div>'+
       '<div class="fact"><div class="k">STONE</div><div class="v">'+esc2(s.stone)+'<small>'+esc2(s.stoneMsg||'')+'</small></div></div>'+
+      '<div class="fact"><div class="k">PARENT</div><div class="v">'+esc2(oyaLabel(s.day))+'<small>The 366 stars are sorted, by the meaning of their star words, into children of nine celestial bodies.</small></div></div>'+
     '</div>'+
     '<div class="change-bd"><button onclick="go(\'gate\')">Enter another birthday</button></div>';
 }
